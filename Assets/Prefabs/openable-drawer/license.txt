@@ -1,0 +1,11 @@
+Model Information:
+* title:	Openable Drawer
+* source:	https://sketchfab.com/3d-models/openable-drawer-9ff4c44bfa0f4cc8bdc1231d936e1779
+* author:	Usurp01 (https://sketchfab.com/Usurp01)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Openable Drawer" (https://sketchfab.com/3d-models/openable-drawer-9ff4c44bfa0f4cc8bdc1231d936e1779) by Usurp01 (https://sketchfab.com/Usurp01) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

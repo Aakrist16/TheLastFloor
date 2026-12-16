@@ -5,11 +5,13 @@ public class DoorInteraction : MonoBehaviour
 {
     public Transform playerCamera;
     public Transform door;
+    public GameObject doorMessage;
 
     public float interactDistance = 3f;
     public float openSpeed = 0.5f;
 
     private bool isOpen = false;
+    private float messageTimer = 0f;
 
     private Quaternion closedRotation;
     private Quaternion openRotation;
@@ -24,6 +26,9 @@ public class DoorInteraction : MonoBehaviour
 
         closedPosition = door.localPosition;
         openPosition = new Vector3(0, 0.37f, 4.31f);
+
+        if (doorMessage != null)
+            doorMessage.SetActive(false);
     }
 
     void Update()
@@ -31,6 +36,14 @@ public class DoorInteraction : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E))
         {
             CheckInteraction();
+        }
+
+        if (messageTimer > 0)
+        {
+            messageTimer -= Time.deltaTime;
+
+            if (messageTimer <= 0 && doorMessage != null)
+                doorMessage.SetActive(false);
         }
 
         if (isOpen)
@@ -65,14 +78,6 @@ public class DoorInteraction : MonoBehaviour
 
     void CheckInteraction()
     {
-        float distance = Vector3.Distance(
-            playerCamera.position,
-            door.position
-        );
-
-        Debug.Log("Player to Door Distance: " + distance);
-        Debug.Log("Interaction Range: " + interactDistance);
-
         Ray ray = new Ray(
             playerCamera.position,
             playerCamera.forward
@@ -82,19 +87,27 @@ public class DoorInteraction : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, interactDistance))
         {
-            Debug.Log("Hit Object: " + hit.transform.name);
-
             if (hit.transform == door ||
                 hit.transform.IsChildOf(door))
             {
+                if (!PlayerKey.hasKey)
+                {
+                    if (doorMessage != null)
+                    {
+                        doorMessage.SetActive(true);
+                        messageTimer = 2.5f;
+                    }
+
+                    Debug.Log("This door is locked. I need a key.");
+                    return;
+                }
+
+                if (doorMessage != null)
+                    doorMessage.SetActive(false);
+
                 isOpen = !isOpen;
                 Debug.Log(isOpen ? "Door Opened!" : "Door Closed!");
             }
         }
-        else
-        {
-            Debug.Log("Nothing Hit");
-        }
     }
-
 }

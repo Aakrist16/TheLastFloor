@@ -14,14 +14,17 @@ public class NoteInteraction : MonoBehaviour
     public float interactDistance = 5f;
 
     [TextArea(5, 10)]
-    public string noteMessage = "None of this is real.\nEverything you see here is fake.\nGet out of this place, and do it quickly.";
+    public string noteMessage = "";
 
     private bool isReading = false;
 
     void Start()
     {
-        notePanel.SetActive(false);
-        UpdateNoteText();
+        if (notePanel != null)
+            notePanel.SetActive(false);
+
+        if (worldNoteText != null)
+            worldNoteText.text = noteMessage;
     }
 
     void Update()
@@ -31,7 +34,11 @@ public class NoteInteraction : MonoBehaviour
 
         if (Input.GetMouseButtonDown(0) && !isReading)
         {
-            Ray ray = new Ray(playerCamera.position, playerCamera.forward);
+            Ray ray = new Ray(
+                playerCamera.position,
+                playerCamera.forward
+            );
+
             RaycastHit hit;
 
             if (Physics.Raycast(ray, out hit, interactDistance))
@@ -49,19 +56,12 @@ public class NoteInteraction : MonoBehaviour
         }
     }
 
-    void UpdateNoteText()
-    {
-        if (noteContent != null)
-            noteContent.text = noteMessage;
-
-        if (worldNoteText != null)
-            worldNoteText.text = noteMessage;
-    }
-
     void OpenNote()
     {
         isReading = true;
-        UpdateNoteText();
+
+        if (noteContent != null)
+            noteContent.text = noteMessage;
 
         notePanel.SetActive(true);
 

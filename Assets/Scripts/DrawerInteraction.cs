@@ -5,6 +5,7 @@ public class DrawerInteraction : MonoBehaviour
 {
     [Header("References")]
     public Transform playerCamera;
+    public AudioSource drawerAudioSource;
 
     [Header("Settings")]
     public float interactDistance = 3f;
@@ -42,6 +43,12 @@ public class DrawerInteraction : MonoBehaviour
                 if (hit.transform == transform)
                 {
                     isOpen = !isOpen;
+
+                    if (drawerAudioSource != null)
+                    {
+                        drawerAudioSource.Play();
+                    }
+
                     Debug.Log(isOpen ? "Drawer Opened!" : "Drawer Closed!");
                 }
             }

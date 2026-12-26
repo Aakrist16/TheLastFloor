@@ -3,12 +3,23 @@ using UnityEngine;
 
 public class DoorInteraction : MonoBehaviour
 {
+    [Header("References")]
     public Transform playerCamera;
     public Transform door;
     public GameObject doorMessage;
+    public AudioSource doorAudioSource;
 
+    [Header("Door Settings")]
+    public bool requiresKey = true;
     public float interactDistance = 3f;
-    public float openSpeed = 0.5f;
+    public float openSpeed = 3f;
+
+    [Header("Opening Rotation Coordinates")]
+    public Vector3 openRotationCoordinates = new Vector3(0, -90, 0);
+
+    [Header("Position Settings")]
+    public bool usePositionOffset = false;
+    public Vector3 openPosition = Vector3.zero;
 
     private bool isOpen = false;
     private float messageTimer = 0f;
@@ -17,15 +28,15 @@ public class DoorInteraction : MonoBehaviour
     private Quaternion openRotation;
 
     private Vector3 closedPosition;
-    private Vector3 openPosition;
 
     void Start()
     {
-        closedRotation = transform.rotation;
-        openRotation = Quaternion.Euler(0, 90, 0);
+        closedRotation = transform.localRotation;
 
-        closedPosition = door.localPosition;
-        openPosition = new Vector3(0, 0.37f, 4.31f);
+        openRotation = Quaternion.Euler(openRotationCoordinates);
+
+        if (door != null)
+            closedPosition = door.localPosition;
 
         if (doorMessage != null)
             doorMessage.SetActive(false);
@@ -46,31 +57,25 @@ public class DoorInteraction : MonoBehaviour
                 doorMessage.SetActive(false);
         }
 
-        if (isOpen)
+        Quaternion targetRotation = isOpen
+            ? openRotation
+            : closedRotation;
+
+        transform.localRotation = Quaternion.Slerp(
+            transform.localRotation,
+            targetRotation,
+            Time.deltaTime * openSpeed
+        );
+
+        if (usePositionOffset && door != null)
         {
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                openRotation,
-                Time.deltaTime * openSpeed
-            );
+            Vector3 targetPosition = isOpen
+                ? openPosition
+                : closedPosition;
 
             door.localPosition = Vector3.Lerp(
                 door.localPosition,
-                openPosition,
-                Time.deltaTime * openSpeed
-            );
-        }
-        else
-        {
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                closedRotation,
-                Time.deltaTime * openSpeed
-            );
-
-            door.localPosition = Vector3.Lerp(
-                door.localPosition,
-                closedPosition,
+                targetPosition,
                 Time.deltaTime * openSpeed
             );
         }
@@ -78,6 +83,9 @@ public class DoorInteraction : MonoBehaviour
 
     void CheckInteraction()
     {
+        if (playerCamera == null || door == null)
+            return;
+
         Ray ray = new Ray(
             playerCamera.position,
             playerCamera.forward
@@ -90,7 +98,7 @@ public class DoorInteraction : MonoBehaviour
             if (hit.transform == door ||
                 hit.transform.IsChildOf(door))
             {
-                if (!PlayerKey.hasKey)
+                if (requiresKey && !PlayerKey.hasKey)
                 {
                     if (doorMessage != null)
                     {
@@ -106,6 +114,10 @@ public class DoorInteraction : MonoBehaviour
                     doorMessage.SetActive(false);
 
                 isOpen = !isOpen;
+
+                if (doorAudioSource != null)
+                    doorAudioSource.Play();
+
                 Debug.Log(isOpen ? "Door Opened!" : "Door Closed!");
             }
         }
